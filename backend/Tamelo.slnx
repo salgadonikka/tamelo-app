@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="Tamelo.Api/src/Application/Application.csproj" />
+  <Project Path="Tamelo.Api/src/Domain/Domain.csproj" />
+  <Project Path="Tamelo.Api/src/Infrastructure/Infrastructure.csproj" />
+  <Project Path="Tamelo.Api/src/Web/Web.csproj" />
+  <Project Path="Tamelo.Api/tests/Application.FunctionalTests/Application.FunctionalTests.csproj" />
+  <Project Path="Tamelo.Api/tests/Application.UnitTests/Application.UnitTests.csproj" />
+  <Project Path="Tamelo.Api/tests/Domain.UnitTests/Domain.UnitTests.csproj" />
+  <Project Path="Tamelo.Api/tests/Infrastructure.IntegrationTests/Infrastructure.IntegrationTests.csproj" />
+  <Project Path="Tamelo.Api/tests/Web.AcceptanceTests/Web.AcceptanceTests.csproj" />
+</Solution>

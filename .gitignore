@@ -1,0 +1,29 @@
+# Visual Studio IDE state (local to each developer's machine)
+.vs/
+*.suo
+*.user
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+artifacts/
+
+# Environment files — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+dist/
+
+# Azure Developer CLI local environment
+.azure/
+
+# OS junk
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+*.log

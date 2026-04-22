@@ -1,0 +1,82 @@
+name: Deploy Backend to Azure
+
+#on:
+#  push:
+#    branches: [ main ]
+#    paths:
+#      - 'backend/**'           # only runs when backend changes
+
+on: workflow_dispatch # allows manual trigger from GitHub UI
+
+env:
+  ACR_REGISTRY: ${{ secrets.ACR_REGISTRY }}
+  IMAGE_NAME: tamelo-api
+  APP_SERVICE_NAME: tamelo-api-app
+  RESOURCE_GROUP: tamelo-api-rg
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restore dependencies
+        working-directory: backend
+        run: dotnet restore
+
+      - name: Build the project
+        working-directory: backend
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run functional tests
+        working-directory: backend/Tamelo.Api/tests/Application.FunctionalTests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Run unit tests (Application)
+        working-directory: backend/Tamelo.Api/tests/Application.UnitTests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Run unit tests (Domain)
+        working-directory: backend/Tamelo.Api/tests/Domain.UnitTests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Run integration tests
+        working-directory: backend/Tamelo.Api/tests/Infrastructure.IntegrationTests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Log in to ACR
+        run: |
+          az acr login --name ${{ secrets.ACR_NAME }}
+
+      - name: Build and push Docker image
+        working-directory: backend/Tamelo.Api
+        run: |
+          docker build -t $ACR_REGISTRY/$IMAGE_NAME:latest .
+          docker push $ACR_REGISTRY/$IMAGE_NAME:latest
+
+      - name: Deploy to Azure App Service
+        run: |
+          az webapp config container set \
+            --name $APP_SERVICE_NAME \
+            --resource-group $RESOURCE_GROUP \
+            --docker-custom-image-name $ACR_REGISTRY/$IMAGE_NAME:latest
